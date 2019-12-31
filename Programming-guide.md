@@ -1,12 +1,8 @@
-# utomata programming guide 
-
-##utomata.js
+## utomata.js
 
 utomata is a lightweight, dependency free javascript framework for generalized cellular automata (CA). It uses WebGL for rendering onto the HTML canvas element, allowing browser based fast implementation of a wide range of CA algorithms at high frame rates. The framework is designed for exploration of emergent behaviours towards art and design projects, as well as for procedural content generation.
 
-utomata uses a functional programming syntax to describe CA algorithms.
-
-##Basic usage
+## Basic usage
 
 ```html
 <!-- add a link to utomata lib -->
