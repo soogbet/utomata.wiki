@@ -1,24 +1,27 @@
-## utomata.js
+# utomata Programming Guide
 
-utomata is a lightweight, dependency free javascript framework for generalized cellular automata (CA). It uses WebGL for rendering onto the HTML canvas element, allowing browser based fast implementation of a wide range of CA algorithms at high frame rates. The framework is designed for exploration of emergent behaviours towards art and design projects, as well as for procedural content generation.
+The following section provides a brief introduction to utomata - a javascript framework for cellular automata experiments. 
+
 
 ## Basic usage
 
+Start by 
+
 ```html
-<!-- add a link to utomata lib -->
-<script src="js/utomata.js"></script>
-```
+<!DOCTYPE html>
+<html>
+	<head>
+		<script src="http://labofbabel.org/utomata/utomata.js"></script>
+		<script type="text/javascript">
+			var uto = new Utomata();
+			uto.setup(1024, 1024);
+			uto.run("V = add(eql(3.0, V9), mlt((eql(4.0, V9), V)))" );
+		</script>
+	<head>
+	<body>
 
-```javascript
-// instantiate a system
-var uto = new Utomata();
-
-// basic setup, passing width and height as parameters
-uto.setup(1024, 1024);
-
-// run Conway's game of life
-uto.run("V = add(eql(3.0, V9), mlt((eql(4.0, V9), V)))" );
-
+	</body>
+</html>
 ```
 
 ### Initialization options
