@@ -4,5 +4,5 @@ utomata is a lightweight, dependency-free javascript framework for cellular auto
 
 
 [Introduction to Cellular Automata](#)<br>
-[Programming Guide](https://github.com/soogbet/utomata.js/wiki/programming_guide)<br>
+[Programming Guide](https://github.com/soogbet/utomata.js/wiki/Programming-guide)<br>
 [Language Reference](https://github.com/soogbet/utomata.js/wiki/language_reference)<br>
