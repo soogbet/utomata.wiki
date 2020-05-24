@@ -1,5 +1,3 @@
-# utomata Programming Guide
-
 The following section provides a brief introduction to utomata - a javascript framework for cellular automata experiments. 
 
 
