@@ -1,30 +1,63 @@
 ## Methods
 
 ### setup( width, height, config )
-Setup a new system. After a call to setup has been made, subsequent calls without parameters reset to configuration state. 
+Setup a new system. After a call to setup has been made, subsequent calls without parameters reset to configuration state. width and height may be any integer value but powers of two are faster.
 
 Parameters: 
-+ width (float): The number of columns in the system 
++ width (float): The number of columns in the system  
 + height (float): The number of rows in the system
-+ config (vec): A static vector to initialize each cell
++ config (String): A static vector to initialize each cell
 
 Example: 
 ```javascript
+ // create a new system with 256 columns by 256 rows and an initial configuration of all red cells
 uto.setup(256, 256, "vec(1.0, 0, 0)" );
+
+// reset the system to initial configuration
+uto.setup();
 ```
 
 ### run( transition )
-Run a system with a transition function string parameter. if null or it the transition rule is invalid - the system will run the last valid system if passed or the null transition: "V=V;"
+Apply and run a transition function on a previously setup system. if no transition is provided and none previously set, the identity rule will be applied: "V=V".
+
+Parameters: 
++ Transition (String): A utomata statement.  
+
+Example: 
+```javascript
+// run Conway's Game of Life
+uto.run("V = add(eql(3.0, V9), mlt((eql(4.0, V9), V)))" );
+
+// resume running a paused system
+uto.run();
+```
 
 ### stop() 
-Pause a currently running system. The stop method does not reset the system to configuration
+Pause a currently running system. The stop method does not reset the system and can be overriden with run().
+
+Example: 
+```javascript
+uto.stop();
+```
 
 ### setInput( img ) 
-Set the input to the system. accepts either a string url for an image or an existing image DOM object 
+Set the configuration of the system as an image.
+
+Parameters: 
++ image (reference to an image or an image url): 
+
+Example: 
+```javascript
+var myImg = document.getElementById("#config01");
+uto.setInput(myImg);
+```
 
 ### setEdgeType( type )
-Set the edge type for the system. accepts either "REPEAT" or "CLAMP" string parameters. 
-note: "REPEAT" only works for systems with a power-of-two width and height. Otherwise utomata will revert to "CLAMP"
+Set the edge type for the system. Edge type determines the neighbourhood topology of the system. REPEAT sets the system as toroidal, so that cells at the edges include the opposite edge within their neighbourhood. REPEAT only works for systems whose width and height are powers of two - Otherwise CLAMP will be used.
+
+Parameters: 
++ type (String): "CLAMP" or "REPEAT"
+
 
 ### setStateDimension(dim)
 Set the state dimension to be used by the system. This determines how the system uses vector values to apply the transition function. 
