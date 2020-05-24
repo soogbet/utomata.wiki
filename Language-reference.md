@@ -1,7 +1,17 @@
-# Methods
+## Methods
 
-### setup( width, height, configuration )
-Setup utomata with width and height parameters, and an optional configuration rule. 
+### setup( width, height, config )
+Setup a new system. After a call to setup has been made, subsequent calls without parameters reset to configuration state. 
+
+Parameters: 
++ width (float): The number of columns in the system 
++ height (float): The number of rows in the system
++ config (vec): A static vector to initialize each cell
+
+Example: 
+```javascript
+uto.setup(256, 256, "vec(1.0, 0, 0)" );
+```
 
 ### run( transition )
 Run a system with a transition function string parameter. if null or it the transition rule is invalid - the system will run the last valid system if passed or the null transition: "V=V;"
@@ -37,7 +47,7 @@ Set the maximum number of steps per second. Default is 60.
 ### getMouseY()
 
 
-# operators 
+## operators 
 
 utomata uses a functional syntax to describe transition functions of up to 4D state continuous state cellular automata.  Under the hood, utomata operators are wrappers to common GLSL functions, along with some syntactic sugar so regular GLSL fragment code should work just as well. 
 
