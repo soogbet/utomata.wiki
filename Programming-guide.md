@@ -1,21 +1,27 @@
-The following section provides a brief introduction to utomata - a javascript framework for cellular automata experiments. 
-
-
 ## Basic setup
 
-utomata can be used inside any html page by linking to the library and instantiating it. 
-uto.setup() expects the width and height of the desired system (powers of two perform better). 
-uto.run() expects the transition function as a string. 
+In order to get utomata to work in your html page, three things need to happen: 
+1. link utomata library to your page. this is done below with the first script tag.
+2. create a utomata object to work with and give it a size - how many rows and columns of cells we want it to have. This property will also determine the size and aspect ratio of the canvas which the library will insert into our page. 
+3. run the instance by giving it a transition function. 
 
 ```html
 <!DOCTYPE html>
 <html>
    <head>
-      <script src="http://labofbabel.org/utomata/utomata.js"></script>
+      <script src="http://soogbet.gitbub.io/utomata/utomata.js"></script>
       <script type="text/javascript">
-         var uto = new Utomata();
-         uto.setup(1024, 1024);
-         uto.run("V = add(eql(3.0, V9), mlt((eql(4.0, V9), V)))" );
+         // create a system with one million cells
+         var uto = new utomata(1024, 1024);
+         
+         // run the system
+         uto.run(`
+            // reset all cells to random binary state
+            config = vec(rnd(rdm()));
+         
+            // run conwway's game of life
+            V = add(eql(3, V9), mlt(eql(4, V9), V));
+         `);
       </script>
    <head>
    <body>
@@ -23,16 +29,20 @@ uto.run() expects the transition function as a string.
 </html>
 ```
 
-The transition function above describes Conway's game of Life: 
+## run(transition)
+
+This method accepts a string value containing the program that runs our graphics card. This is known as the transition functions, as it describes the system's transition from one state to the next. The example above sets two important utomata variables. Let's start by looking at the second one: V. 
+
+function above is a functional description of Conway's game of Life. Let's separate it into its components: 
 
 ```javascript
-add(                    // add up the following two operations
-    eql(3.0, V9),       // return 1.0 if the Moore Neighbourhood (inclusive) is equal to 3.0, otherwise 0
-    mlt(                // multiply the following two operations 
-	eql(4.0, V9),   // return 1.0 if the Moore Neighbourhood (inclusive) is equal to 4.0, otherwise 0
-	V               // return the value of the cell in question
-    )                   // end multiply
-)                       // end add
+add(                  // add up the following two operations
+    eql(3, V9),       // return 1 if the Moore Neighbourhood (inclusive) is equal to 3, otherwise 0
+    mlt(              // multiply the following two operations 
+	eql(4, V9),   // return 1 if the Moore Neighbourhood (inclusive) is equal to 4, otherwise 0
+	V             // return the value of the cell in question
+    )                 // end multiply
+)                     // end add
 ```
 
 ## Initialization options
