@@ -1,9 +1,7 @@
-## Basic setup
+## Getting started
 
-In order to get utomata to work in your html page, three things need to happen: 
-1. link utomata library to your page. this is done below with the first script tag.
-2. create a utomata object to work with and give it a size - how many rows and columns of cells we want it to have. This property will also determine the size and aspect ratio of the canvas which the library will insert into our page. 
-3. run the instance by giving it a transition function. 
+#### 1. Create an html page
+Utomata is a javascript library that can be linked to any HTML page. In order to use it you need to first create a new .html file with the following: 
 
 ```html
 <!DOCTYPE html>
@@ -11,17 +9,7 @@ In order to get utomata to work in your html page, three things need to happen:
    <head>
       <script src="http://soogbet.gitbub.io/utomata/utomata.js"></script>
       <script type="text/javascript">
-         // create a system with one million cells
-         var uto = new utomata(1024, 1024);
-         
-         // run the system
-         uto.run(`
-            // reset all cells to random binary state
-            config = vec(rnd(rdm()));
-         
-            // run conwway's game of life
-            V = add(eql(3, V9), mlt(eql(4, V9), V));
-         `);
+         /* your script goes here */
       </script>
    <head>
    <body>
@@ -29,9 +17,48 @@ In order to get utomata to work in your html page, three things need to happen:
 </html>
 ```
 
-## run(transition)
+#### 2. Create an instance of utomata 
 
-This method accepts a string value containing the program that runs our graphics card. This is known as the transition functions, as it describes the system's transition from one state to the next. The example above sets two important utomata variables. Let's start by looking at the second one: V. 
+In the script tag, add the following line: 
+
+```js
+var uto = new utomata(1024, 1024);
+```
+This creates a new system and inserts a canvas element into our html page to draw to. The two number parameters are the width and height of our new system, so that it would, in this case, consist of 1024 columns and 1024 rows of cells. They can be any number, but due to the nature of graphics hardware - powers of two work faster. The upper limit naturally varies greatly between different graphics cards.
+
+
+
+#### 3. Run a transition function
+
+Next, add the following line:
+
+```js
+uto.run("V = vec(1, 0, 0);");
+```
+
+The run() function kicks the system into action. It expects a statement in the form of a string (surrounded by single or double quotes) that tell each cell in the system what to do at each new step (which is roughly 60 times per second). Cells in utomata can be thought of as pixels whose state is any (RGB) colour at any given time step. these colors are represented in utomata as a vector containing one, two, three or four numbers between 0 and 1. The expression _vec(1, 0, 0)_ thus represents a colour with a full red value, no green and no blue. So in this algorithm, every cell, signified by the variable _V_ are uniformly assigned a red colour. our page should now contain a red square - 1024 * pixels in size.
+  
+
+
+## Transition function
+
+As described above, the transition function is an instruction that is applied to each and every cell in the system. It is named this way because it describes a transition from one cell state to another. There are countless possible transition functions for cells in 2D grid. Let's divide them into the following classes: 
+
+* uniform 
+* null-neighbourhood
+* totalistic neighbourhood
+* outer-totalistic 
+
+
+
+
+
+
+
+
+
+
+## Conway's game of Life: 
 
 function above is a functional description of Conway's game of Life. Let's separate it into its components: 
 
@@ -45,46 +72,6 @@ add(                  // add up the following two operations
 )                     // end add
 ```
 
-## Initialization options
 
-#### You can apply utomata to an existing canvas element by instantiating it with the canvas id: 
 
-```javascript
-var uto = new Utomata("utoCanvasId");
-```
-
-#### The setup function supports an optional third parameter for setting the initial configuration
-```javascript
-// setup with a red configuration
-var config = "V = vec(1.0, 0.0, 0.0, 1.0)"
-uto.setup(1024, 1024, config);
-```
-
-#### Basic control 
-
-A currently running system can be stopped 
-```javascript
-// pause a currently running system
-uto.stop();
-// resume running 
-uto.run();
-// reset system to previous initial configuration
-uto.setup();
-```
-#### Input
-
-utomata accepts an optional input image. It can be used both in the configuration rule and also in the program itself. The input can be either a url string or an existing <img> DOM element
-```javascript
-// set input image from url
-uto.setInput("http://path.to.img.png");
-// set input image 
-var inputImg = document.getElementById("myImage"); 
-uto.setInput(inputImg);
-// the image can then be used as a configuration rule
-uto.setup(512, 512, "V = I");
-```
-utomata also has a getOutput method. This allows chaining together multiple instances. note: this is not designed for high frame rates as it uses the javascript toDataURL() function.
-```javascript
-utoB.setInput(utoA.getOutput());
-```
 
