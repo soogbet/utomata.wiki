@@ -6,26 +6,23 @@ Utomata is a javascript library that can be linked to any HTML page. In order to
 ```html
 <!DOCTYPE html>
 <html>
-   <head>
-      <script src="http://soogbet.gitbub.io/utomata/utomata.js"></script>
-      <script type="text/javascript">
-         /* your script goes here */
-      </script>
-   <head>
    <body>
    </body>
+   <script src="http://soogbet.gitbub.io/utomata/utomata.js"></script>
+   <script type="text/javascript">
+      /* your script goes here */
+   </script>
 </html>
 ```
 
 #### 2. Create an instance of utomata 
 
-In the script tag, add the following line: 
+Inside the second script tag, add the following line: 
 
 ```js
 var uto = new utomata(1024, 1024);
 ```
 This creates a new system and inserts a canvas element into our html page to draw to. The two number parameters are the width and height of our new system, so that it would, in this case, consist of 1024 columns and 1024 rows of cells. They can be any number, but due to the nature of graphics hardware - powers of two work faster. The upper limit naturally varies greatly between different graphics cards.
-
 
 
 #### 3. Run a transition function
@@ -44,15 +41,10 @@ The run() function kicks the system into action. It expects a statement in the f
 
 As described above, the transition function is an instruction that is applied to each and every cell in the system. It is named this way because it describes a transition from one cell state to another. There are countless possible transition functions for cells in 2D grid. Let's divide them into the following classes: 
 
-* uniform 
-* null-neighbourhood
-* totalistic neighbourhood
-* outer-totalistic 
-
-
-
-
-
+* uniform: the transition function accepts no parameters. resulting in a constant uniform value for all cells.
+* null-neighbourhood: The transition function accepts the cell's (x,y) position and current time step as parameters. This allows cells to have unique values and change over time. This is useful for drawing fractals, procedural textures and distance fields.  
+* totalistic neighbourhood: The transition function also accepts the sum of values of the cell's surrounding cells. (see also: Neighbourhood) 
+* outer-totalistic: The transition function has access to the values of particular cells other than the cell in question. This can be anything from one more cell to looping over every single cell in the system. (see also: U(x,y) )
 
 
 
