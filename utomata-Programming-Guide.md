@@ -25,7 +25,7 @@ Opening this file with a modern browser (Chrome and Firefox are recommended) wil
 Inside the second (empty) script tag, add the following line: 
 
 ```js
-var uto = new utomata(1024, 1024);
+var uto = utomata(1024, 1024);
 ```
 This line does three things: first, it creates a new cellular automata system and stores it in a variable called 'uto'. Second, it sets the size of that system using the two provided number parameters. In this case, 1024 columns and 1024 rows of cells. You can set any these to be any number, however please note that A. due to how graphics cards are designed - powers of two generally work better, and B. performance may vary greatly between different graphics cards. Lastly, This command inserts a new html canvas element into our page and gives it the same size as our system, so that each cell is represented by a single pixel.
 
