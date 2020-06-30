@@ -83,11 +83,11 @@ This is a slightly more compound instruction. Let us take a closer look at it:
 ```GLSL
 V = vec(            // vec(a) return a 4D vector (a,a,a,a)
        div(         // divide(a,b) >> a over b
-          mod(      // modulo(a, b) >> return the leftover from a over b
-             time,  // (modulo) time
-             100    // (modulo) by 100
-          )         // close mod
-       , 100        // divide by 100 
+          mod(      // modulo(a, b) >> return the remainder of a over b
+             time,  //   a: time (current step)
+             100    //   b: 100
+          ),        // close mod
+          100       // divide by 100 
        )            // close div
     );              // close vec
 ```
