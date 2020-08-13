@@ -24,6 +24,23 @@ The stop method pauses a currently running system. The system can later be resum
 uto.stop();
 ```
 
+## config(value)
+
+It is often desirable to configure a system to a particular initial state. The default state of cells in utomata is 0, that is, the 3D vector vec(0,0,0). however, the config function accepts a string statement that overrides this initial state by accepting a different vector. It is important to note that while this statement can make use of any and all utomata functions, it cannot use the V values or U() function because cells have no value at the time of configuration. It is however possible (and quite useful) to use the cell.x and cell.y values within a config statement in order to a varied initial state. The same goes for the rdm() function which returns a pseudorandom number.
+
+Calling config() without parameters resets the system to its currently defined configuration.
+
+```js
+// configure to a white initial state:
+uto.config("vec(1)");
+
+// configure to a random binary state with a 50/50 split
+uto.config("stp(rdm(), 0.5)");
+
+// map R and G values to cell X and Y values over the entire system
+uto.config(vec(cell.x, cell.y, 0);
+```
+
 ## setUniform(key, value)
 
 utomata can accept external variables. These are known as uniforms because their value is the same for all cells. This mechanism is useful for controlling the behaviour of a system using external input such as GUIs, physical sensors, live external data etc. Variables are entered as key-value pairs, and once entered can be used inside the transition function. Changing a value for an existing key is the same as inserting it. 
@@ -39,9 +56,18 @@ uto.setVar('redValue', 0.5);
 uto.run("V = vec(redValue,0,0);");
 ```
 
+## fps(n)
+
+The fps() method determines the framerate of utomata - that is - how many steps-per-second the system runs. Values between 0 (none) and 60 are accepted. Note that the actual framerate depends greatly on the width and height of the system and on your graphics card. setting the framerate to 60 means that utomata will TRY to render at 60 fps, but the actual rate is likely to be less than that. 
+
+```js
+// run utomata at 12 steps per second
+uto.fps(12);
+```
+
 ## edge(type)
 
-## fps(n)
+
 
 ## size(width, height)
 
