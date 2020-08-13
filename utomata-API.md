@@ -109,3 +109,36 @@ Utomata uses an internal, simple pseudorandom number generator. The seed value c
 // set random seed
 uto.seed(4.2342562);
 ```
+
+## errors()
+Return array of current system errors, if no errors exist it returns an empty array.
+
+## getUniforms()
+Return an object containing the key-value pairs for all uniforms defined on the system.
+
+## getOutput()
+Return a reference to the system as an image. This is useful for saving, displaying or rerouting to another system.
+
+## getInfo()
+Return a formatted string containing realtime system info
+
+## getWidth()
+Return the current number of columns in the system
+
+## getHeight()
+Return the current number of rows in the system
+
+## getEdgeType()
+Return the current edge type
+
+## getTransition()
+Return the current transition function
+
+## getConfig()
+Return the current configuration vector
+
+## getMouseX()
+Return the column the mouse is currently over  
+
+## getMouseY()
+Return the row the mouse is currently over
