@@ -9,18 +9,35 @@ var uto = new Utomata(1024, 1024);
 
 ## run(transition) 
 
-The run method attaches a transition function to all cells and instructs them to start performing it (up to) 60 steps per second.
+The run() method accepts a transition function (in string format). The transition function is then applied to each cell in the system at each time step. 
+
+The following line runs the system and tells each cell to take on a red color at each time step.
 ```js
 uto.run("V = vec(1,0,0);");
 ```
 
 ## stop() 
 
-The stop method pauses a currently running system. it can be resumed be calling run() with no parameters.
+The stop method pauses a currently running system. The system can later be resumed be calling run() with no parameters.
 
-## config(rule)
+```js
+uto.stop();
+```
 
-## setVar(key, value)
+## setUniform(key, value)
+
+utomata can accept external variables. These are known as uniforms because their value is the same for all cells. This mechanism is useful for controlling the behaviour of a system using external input such as GUIs, physical sensors, live external data etc. Variables are entered as key-value pairs, and once entered can be used inside the transition function. Changing a value for an existing key is the same as inserting it. 
+
+```HTML
+<input type="range" min="0" max="1.0"  step="0.01" value=".5" onchange="uto.setVar('redValue', this.value)" >
+```
+
+```js
+// set initial value
+uto.setVar('redValue', 0.5);
+// run the system
+uto.run("V = vec(redValue,0,0);");
+```
 
 ## edge(type)
 
