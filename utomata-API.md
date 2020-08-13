@@ -67,13 +67,25 @@ uto.fps(12);
 
 ## edge(type)
 
+utomata has two ways of treating the neighbourhoods of cells that are at the edges of the system (i.e. the first row, which has no cells above it). "CLAMP" means that whenever a cell at the edge looks-up a neghibour that isn't there - the result will be 0. "REPEAT" means that the look-up will wrap around the other side of the system so that, for instance, the cell directly ABOVE the cell at (0,0) is the cell at (0,1). Note that calling edge will reset the system to its configuration.
 
+```js
+// set utomata to use REPEAT.
+uto.edge("REPEAT");
+```
 
 ## size(width, height)
 
+It is possible to manually resize an existing system without calling the constructor. Note that calling size will reset the system to its configuration.
+
+```js
+// resize the system 
+uto.size(256, 256);
+```
+
 ## input(img)
 
-utomata accepts an optional input image. It can be used both in the configuration rule and also in the program itself. The input can be either a url string or an existing <img> DOM element
+utomata accepts an optional input image. It can be used both in the configuration rule and also in the program itself using the I value and I() function. the input must be a reference to an HTML <img> element.
 
 ```js
 // set input image from url
@@ -82,12 +94,18 @@ uto.input(document.getElementById("myImg"));
 
 ## zoom(mag)
 
+By default, a utomata system is viewed at 1:1, so that each cell is occupied by a single pixel. This can be changed by setting the zoom to a higher number. 
+
+```js
+// set magnification to 16 times larger
+uto.zoom(16);
+```
+
 ## seed(n)
 
-## getFps()
+Utomata uses an internal, simple pseudorandom number generator. The seed value can be set for getting deterministic results from the rdm() function. 
 
-## getVars()
-
-## getParams()
-
-## getErrors()
+```js
+// set random seed
+uto.seed(4.2342562);
+```
