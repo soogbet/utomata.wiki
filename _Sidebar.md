@@ -1,4 +1,4 @@
-[Introduction](#intro)
-[Programming Guide](#guide)
-[API](#api)
-[Language Reference](#ref)
+* [Introduction](#intro)
+* [Programming Guide](#guide)
+* [API](#api)
+* [Language Reference](#ref)
