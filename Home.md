@@ -1,9 +1,13 @@
 <i>utomata</i> is a javascript/webGL framework for interactive, browser based [Cellular Automata](https://en.wikipedia.org/wiki/Cellular_automaton) experiments. It is designed for exploration of emergent virtual structures in computational art and design, modelling, simulation and procedural content generation.
 
 
+*** 
+
+# Introduction <a name="intro"></a>
+
 ***
 
-# Programming Guide
+# Programming Guide <a name="guide"></a>
 
 ## Getting started
 
@@ -131,7 +135,7 @@ add(                  // add up the following two operations
 
 ***
 
-# API
+# API <a name="api"></a>
 
 ## Utomata(width, height)
 
@@ -281,7 +285,7 @@ Return the row the mouse is currently over
 
 ***
 
-# Language Reference
+# Language Reference <a name="ref"></a>
 
 Cells in a utomata system have a continuous, normalized 4D state. under the hood, they are calculated as GLSL fragment shaders, but utomata uses a higher level functional syntax for expressing the transition function applied to each cell.
 All operators are able to mix vector dimensions in order to increase the range of valid programs. Of course, program validity does not ensure that the program produces useful, or even remotely coherent results; most possible programs emphatically do not. 
