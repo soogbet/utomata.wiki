@@ -10,6 +10,11 @@
 1. [Basic Usage](#basic)
 1. [Introduction](#intro)
 1. [Programming Guide](#guide)
+1. [Examples](#examples)
+    * Elementary Automata
+    * Game of Life
+    * Abelian Sandpile
+    * Reaction Diffusion
 1. [API](#api)
 1. [Language Reference](#ref)
 
@@ -24,7 +29,7 @@
       // create a system
       var uto = new  utomata(512, 512);
       // configure to random binary: 10% white
-      uto.config("vec( stp(random(), 0.1))");
+      uto.setup("vec( stp(random(), 0.1))");
       // run Conway's game of life
       uto.run("add(eql(3, V9), mlt(eql(4, V9), V))");
    </script>
@@ -108,16 +113,35 @@ vec(sin(time*0.05 + cell.x*20)*0.5 + 0.5)
 vec( noise(cell.xy*2 + cursor.xy*100) )
 ```
 
+#### Notes:
+on random and noise in GLSL
+
+
 #### 4. Accessing neighbours
 
+Introduction
+
+##### Totalistic
+V1 to V9
+
+##### Outer-Totalistic
+U() function
+
+Creating a custom neighbourhood
+
+N-body system
 
 
 #### 5. Applying a Configuration
 
 
+### Case Studies
 
 
-#### Conway's game of Life
+#### Elementary Automata
+
+
+#### Game of Life
 
 One of the most widely known CA's is The Game of Life.
 
@@ -136,3 +160,6 @@ add(                  // add up the following two operations
     )                 // end multiply
 )                     // end add
 ```
+
+
+#### Reaction Diffusion
