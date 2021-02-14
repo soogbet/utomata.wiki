@@ -10,19 +10,19 @@
 ### Table of Contents
 
 1. #### [Basic Usage](#basic)
-1. ####[Introduction](#intro)
+1. #### [Introduction](#intro)
 1. #### [Programming Guide](#guide)
     * Creating an HTML page
     * Instantiating Utomata
     * Applying a transition function
     * Accessing Neighbours
     * Applying a configuration
-1. ####[Examples](#examples)
+1. #### [Examples](#examples)
     * Elementary Automata
     * Game of Life
     * Abelian Sandpile
     * Reaction Diffusion
-1. ####[API](#api)
+1. #### [API](#api)
     * Methods
     * Getters
     * Setters
