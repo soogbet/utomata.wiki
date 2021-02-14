@@ -16,12 +16,9 @@ There are countless possible transition functions. Almost all of which would qui
 
 # Programming Guide <a name="guide"></a>
 
-## Getting started
+#### 1. Create an HTML page
 
-utomata is a Javascript library for interactive browser based cellular automata experiments. The following guide will help you get started on programming and experimenting with utomata.
-
-#### 1. Create an html page
-In order to get utomata to run in the browser we must first create a new .html file with the following text:
+Utomata is Javascript library that can work in any HTML page. To get started, create a new text file with the following text:
 
 ```html
 <!DOCTYPE html>
@@ -29,33 +26,47 @@ In order to get utomata to run in the browser we must first create a new .html f
    <body>
    </body>
    <script src="http://soogbet.gitbub.io/utomata/utomata.js"></script>
-   <script type="text/javascript">
-
-   </script>
 </html>
 ```
+Saving this file with a .html extension and opening it with a modern browser (Preferably Chrome or Firefox) will tell it to render an empty page which accesses the utomata library directly from this repository.
 
-Opening this file with a modern browser (Chrome and Firefox are recommended) will simply tell it to render an empty page which has access to the utomata library.
+#### 2. Instantiate utomata
 
+Add the following script tag after the first script:
 
-#### 2. Create an instance of utomata
-
-Inside the second (empty) script tag, add the following line:
-
-```js
-var uto = utomata(1024, 1024);
+```HTML
+<script type="text/javascript">
+  var uto = new utomata(256, 256);
+</script>
 ```
-This line does three things: first, it creates a new cellular automata system and stores it in a variable called 'uto'. Second, it sets the size of that system using the two provided number parameters. In this case, 1024 columns and 1024 rows of cells. You can set any these to be any number, however please note that A. due to how graphics cards are designed - powers of two generally work better, and B. performance may vary greatly between different graphics cards. Lastly, This command inserts a new html canvas element into our page and gives it the same size as our system, so that each cell is represented by a single pixel.
+This second script creates a new instance of utomata and stores it in a variable called <b>uto<b>. Our new system will now contain 256 rows and 256 columns of cells (just over 65K cells in total), and is now ready for work.
 
 #### 3. Run a transition function
 
-Next, add the following line:
+Now that we have set up our page and our system, we may ask utomata to have each cell do something at regular intervals. Add the following line to the second script tag:
 
 ```js
-uto.run("V = vec(1, 0, 0);");
+uto.run("vec(1, 0, 0, 1)");
 ```
+The run() method accepts a transition rule that is applied to every cell in the system, up to 60 times per-second. It is important to note that this is not a javascript function but a string containing instructions in a special syntax that runs on our graphics card. This is what allows utomata to calculate very large systems at high frame rates.
 
-Now that we have set up our page and our system, we can ask utomata to have each and every cell (or pixel) doing something. The run() function accepts a string parameter that can be thought of as an instruction that tells each individual cell how it should behave. Once called, This instruction will be applied to all cells in the system roughly 60 times per second. Refreshing the page with the above command inserted should result in a red rectangle 1024 by 1024 pixels. Next, let us take a closer look at how transition functions work.
+The above transition rule is a 3D vector. Utomata uses vectors to describe cell states as RGBA color. As such, each component in this vector conforms to a color component. Applying it as the transition function means that at each interval (or frame), each cell will adopt these 4 numbers as its new state - 1 for red, 0 for green and blue, and 1 for transparency, resulting in a static uniformly red system.
+
+```js
+uto.run("vec(1, 0.5 ,1)");
+```
+Utomata state vectors are normalized, that is, they can only be numbers between zero and one. If the 4th vector component is not expressed, it is assumed to be equal to 1. The above rule tells all cells to have full Red, half green and full blue color. This system is an elegant way to describe every possible color that our screens can express.
+
+```js
+uto.run("vec(cell.x, cell.y, 0)");
+```
+Uniform systems are ones in which all cells have the same color. This of course is the simplest possible transition, of which there are exactly 256^4 unique values. The above rule uses the X and Y position of each cell to affect its red and green color respectively. note that cell positions are also normalized so that the top left cell is at (0,0) and the bottom right cell is at (1, 1).
+
+```js
+uto.run("vec(random())");
+```
+Static systems are also relatively simple, as they never change between time steps. Running the above transition function will result in a white noise that changes 60 times every second as each cell picks a random state. The random() function returns a normalized floating point number. providing a single number to a vector sets it to all 4 vector components, resulting in only greyscale color.
+
 
 ## Transition functions
 
