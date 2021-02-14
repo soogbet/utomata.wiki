@@ -1,7 +1,8 @@
 
-# utomata
+# UTOMATA
 <i>utomata</i> is a javascript/webGL framework for interactive, browser based [Cellular Automata](https://en.wikipedia.org/wiki/Cellular_automaton) experiments. It is designed for exploration of emergent virtual structures in computational art and design, modelling, simulation and procedural content generation.
 
+<!-- Examples -->
 [utomata.net](https://utomata.net)
 
 *This project is in early stages of development. Please contact me for enquiries.*
@@ -12,8 +13,7 @@
 1. [API](#api)
 1. [Language Reference](#ref)
 
-
-## Basic usage
+## Basic usage <a name="basic"></a>
 
 ```html
 <!DOCTYPE html>
@@ -22,7 +22,7 @@
    <script src="utomata.js"></script>
    <script>
       // create a system
-      var uto = utomata(512, 512);
+      var uto = new  utomata(512, 512);
       // configure to random binary: 10% white
       uto.config("vec( stp(random(), 0.1))");
       // run Conway's game of life
@@ -31,23 +31,13 @@
 </html>
 ```
 
-
 # Introduction <a name="intro"></a>
 
-[Cellular Automata](https://en.wikipedia.org/wiki/Cellular_automaton) (CA) is a family of algorithms featuring discrete entities (cells) who interact with one another. Typically, they are organised in a fixed, two dimensional, regular grid. At regular intervals, each cell transitions from its current state to a new state, while consulting the states of its neighbouring cells. This is called the transition function. Cell state may take any form, however, numerical data is most commonly used, and in particular binary data, that is, either zero or one. As each cell in the system performs this transition, it both affects and is affected by its neighbours over time, causing a feedback loop from which complex, higher-order structures may emerge.
-There are countless possible transition functions. Almost all of which would quickly drive the system towards either a uniform, static global state or to utter noise. However, there must also be (countless still) functions that are capable of supporting the emergence of coherent, organic, interesting and potentially useful patterns of behaviour. Many of which have already been discovered in the 70+ years of CA research. Most will never be.
+[Cellular Automata](https://en.wikipedia.org/wiki/Cellular_automaton) (CA) is a family of algorithms featuring discrete entities (cells) that continuously interact with one another. Typically, they are organised in a fixed, two dimensional, regular grid. At regular intervals, all cells simultaneously transition from their current state to a new state, while consulting the states of their neighbours. This is called the *transition function*. Cell state may take any form, however, numerical data is most commonly used. As each cell in the system performs this transition, it both affects and is affected by its neighbours over time, causing a feedback loop from which complex, higher-order structures may emerge.
+There are countless possible transition functions, almost all of which quickly drive the system towards either a uniform, static global state or to utter noise. However, there are also (countless still) functions that result in the emergence of coherent structures that posses interesting,  beautiful and potentially even useful patterns of behaviour. Many of which have already been discovered in the 70+ years of CA research. Most will never be.
 
+Utomata is framework for exploration of CA algorithms. It is designated for trans-disciplinary research in computer science, art, design, education or any combination of the above. It uses WebGL to calculate CA transition functions, allowing hardware accelerated implementations to run in the browser. It is light weight, dependency free and easy to embed in any web page. It uses a minimalist functional syntax which can express any algorithm up to outer-totalistic 4D continuous state systems or equivalent.
 
-## Main Features:
-* Hardware accelerated
-* light weight, dependency free and easy to embed in any web page
-* Interactive, hackable and live-coding ready
-* Allowing variable neighbourhoods
-* Use of high dimensional continuous state vectors
-* Features a functional syntax, capable of describing a wide range of computational models
-
-
-***
 
 # Programming Guide <a name="guide"></a>
 
