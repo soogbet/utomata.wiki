@@ -7,16 +7,32 @@
 
 *This project is in early stages of development. Please contact me for enquiries.*
 
-1. [Basic Usage](#basic)
-1. [Introduction](#intro)
-1. [Programming Guide](#guide)
-1. [Examples](#examples)
+### Table of Contents
+
+1. ###### [Basic Usage](#basic)
+1. ###### [Introduction](#intro)
+1. ###### [Programming Guide](#guide)
+    * Creating an HTML page
+    * Instantiating Utomata
+    * Applying a transition function
+    * Accessing Neighbours
+    * Applying a configuration
+1. ###### [Examples](#examples)
     * Elementary Automata
     * Game of Life
     * Abelian Sandpile
     * Reaction Diffusion
-1. [API](#api)
-1. [Language Reference](#ref)
+1. ###### [API](#api)
+    * Methods
+    * Getters
+    * Setters
+1. ###### [Language Reference](#ref)
+    * Data types
+    * Variables
+    * Neighbourhoods
+    * Unary Operators
+    * Binary Operators
+    * Misc
 
 ## Basic usage <a name="basic"></a>
 
