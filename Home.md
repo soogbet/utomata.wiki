@@ -9,9 +9,9 @@
 
 ### Table of Contents
 
-1. ###### [Basic Usage](#basic)
-1. ###### [Introduction](#intro)
-1. ###### [Programming Guide](#guide)
+1. ##### [Basic Usage](#basic)
+1. ##### [Introduction](#intro)
+1. ##### [Programming Guide](#guide)
     * Creating an HTML page
     * Instantiating Utomata
     * Applying a transition function
