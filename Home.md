@@ -64,30 +64,37 @@ Add the following script tag after the first script:
   var uto = new utomata(256, 256);
 </script>
 ```
-This second script creates a new instance of utomata and stores it in a variable called <b>uto<b>. Our new system will now contain 256 rows and 256 columns of cells (just over 65K cells in total), and is now ready for work.
+This second script creates a new instance of utomata and stores it in a variable called *uto*. Our new system will now consist of 256 rows and 256 columns of cells (65,536 cells in total), and is now ready for work. A utomata system can be set to any size, however, powers of two (2, 4, 16, 32, ...) are generally higher performant and very large systems (4K+) require fast dedicated graphics hardware in order to run smoothly.  
 
 #### 3. Run a transition function
 
-Now that we have set up our page and our system, we may ask utomata to have each cell do something at regular intervals. Add the following line to the second script tag:
+Now that we have set up our page and our system, we may ask utomata to have all of its cells do something at regular intervals. Add the following line to the second script tag:
 
 ```js
 uto.run("vec(1, 0, 0, 1)");
 ```
-The run() method accepts a transition rule that is applied to every cell in the system, up to 60 times per-second. It is important to note that this is not a javascript function but a string containing instructions in a special syntax that runs on our graphics card. This is what allows utomata to calculate very large systems at high frame rates.
+The run() method accepts a transition rule that is applied to every cell in the system, up to 60 times per-second. It is important to note that this rule is not a javascript function but a string containing instructions in a special syntax that runs on the graphics card. This is what allows utomata to calculate large systems at high frame rates.
 
-The above transition rule is a 3D vector. Utomata uses vectors to describe cell states as RGBA color. As such, each component in this vector conforms to a color component. Applying it as the transition function means that at each interval (or frame), each cell will adopt these 4 numbers as its new state - 1 for red, 0 for green and blue, and 1 for transparency, resulting in a static uniformly red system.
+The above transition rule is a 3D vector. Utomata uses vectors to describe cell states as RGBA color. As such, each component in this vector conforms to its corresponding color component. Applying it as the transition function means that at each time step (also called a frame), each and every cell will adopt these 4 numbers as its new state - 1 for red, 0 for green and blue, and 1 for transparency, resulting in a static uniformly red system.
 
 ```js
 uto.run("vec(1, 0.5 ,1)");
 ```
-Utomata state vectors are normalized, that is, they can only be numbers between zero and one. If the 4th vector component is not expressed, it is assumed to be equal to 1. The above rule tells all cells to have full Red, half green and full blue color. This system is an elegant way to describe every possible color that our screens can express.
+Utomata state vectors are normalized, that is, they are capped to numbers between zero and one. If the 4th vector component is not provided, transparency is assumed to 1.0, that is, fully opaque. The above rule tells all cells to have full Red, half green and full blue. This is a rather elegant way to describe every possible color that our screens can express.
 
 ```js
 uto.run("vec(cell.x, cell.y, 0)");
 ```
-Uniform systems are ones in which all cells have the same color. This of course is the simplest possible transition, of which there are exactly 256^4 unique values. The above rule uses the X and Y position of each cell to affect its red and green color respectively. note that cell positions are also normalized so that the top left cell is at (0,0) and the bottom right cell is at (1, 1).
+Uniform systems are ones in which all cells have the same color. This, of course, is the simplest possible transition rule, of which there are exactly 256^4 unique variations - all possible values of 32bit float RGBA color. The above rule uses the X and Y position of each cell to affect its red and green color respectively. note that cell positions are also normalized such that the top left cell is at (0,0) and the bottom right cell is at (1, 1).
 
 ```js
 uto.run("vec(random())");
 ```
-Static systems are also relatively simple, as they never change between time steps. Running the above transition function will result in a white noise that changes 60 times every second as each cell picks a random state. The random() function returns a normalized floating point number. providing a single number to a vector sets it to all 4 vector components, resulting in only greyscale color.
+Static systems are also quite simple, as cell states never actually change over time. Running the above transition function will result in *white noise*, running at 60 fps. The random() function returns a normalized floating point number which each cell then adopts as its new state. Providing only a single number to a vector sets it to all four components, resulting in greyscale color.
+
+```GLSL
+vec(dst(cell.xy, cursor.xy))
+```
+```GLSL
+vec(  sin(time*0.05 + cell.x)*0.5 + 0.5 )
+```
