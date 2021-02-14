@@ -1,9 +1,13 @@
-<i>utomata</i> is a javascript/webGL framework for interactive, browser based [Cellular Automata](https://en.wikipedia.org/wiki/Cellular_automaton) experiments. It is designed for exploration of emergent virtual structures in computational art and design, modelling, simulation and procedural content generation.
+# Utomata Wiki
 
-
-*** 
+***
 
 # Introduction <a name="intro"></a>
+
+[Cellular Automata](https://en.wikipedia.org/wiki/Cellular_automaton) (CA) is a family of algorithms featuring discrete entities (cells) who interact with one another. Typically, they are organised in a fixed, two dimensional, regular grid. At regular intervals, each cell transitions from its current state to a new state, while consulting the states of its neighbouring cells. This is called the transition function. Cell state may take any form, however, numerical data is most commonly used, and in particular binary data, that is, either zero or one. As each cell in the system performs this transition, it both affects and is affected by its neighbours over time, causing a feedback loop from which complex, higher-order structures may emerge.
+There are countless possible transition functions. Almost all of which would quickly drive the system towards either a uniform, static global state or to utter noise. However, there must also be (countless still) functions that are capable of supporting the emergence of coherent, organic, interesting and potentially useful patterns of behaviour. Many of which have already been discovered in the 70+ years of CA research. Most will never be.
+
+<i>Utomata</i> is a javascript/webGL framework for interactive, browser based Cellular Automata experiments. It is designed for exploration of emergent virtual structures in computational art and design, modelling, simulation and procedural content generation. The following document offers a comprehensive description of utomata and its design philosophy, a programming guide and language reference.
 
 ***
 
@@ -14,7 +18,7 @@
 utomata is a Javascript library for interactive browser based cellular automata experiments. The following guide will help you get started on programming and experimenting with utomata.
 
 #### 1. Create an html page
-In order to get utomata to run in the browser we must first create a new .html file with the following text: 
+In order to get utomata to run in the browser we must first create a new .html file with the following text:
 
 ```html
 <!DOCTYPE html>
@@ -28,12 +32,12 @@ In order to get utomata to run in the browser we must first create a new .html f
 </html>
 ```
 
-Opening this file with a modern browser (Chrome and Firefox are recommended) will simply tell it to render an empty page which has access to the utomata library. 
+Opening this file with a modern browser (Chrome and Firefox are recommended) will simply tell it to render an empty page which has access to the utomata library.
 
 
-#### 2. Create an instance of utomata 
+#### 2. Create an instance of utomata
 
-Inside the second (empty) script tag, add the following line: 
+Inside the second (empty) script tag, add the following line:
 
 ```js
 var uto = utomata(1024, 1024);
@@ -48,7 +52,7 @@ Next, add the following line:
 uto.run("V = vec(1, 0, 0);");
 ```
 
-Now that we have set up our page and our system, we can ask utomata to have each and every cell (or pixel) doing something. The run() function accepts a string parameter that can be thought of as an instruction that tells each individual cell how it should behave. Once called, This instruction will be applied to all cells in the system roughly 60 times per second. Refreshing the page with the above command inserted should result in a red rectangle 1024 by 1024 pixels. Next, let us take a closer look at how transition functions work. 
+Now that we have set up our page and our system, we can ask utomata to have each and every cell (or pixel) doing something. The run() function accepts a string parameter that can be thought of as an instruction that tells each individual cell how it should behave. Once called, This instruction will be applied to all cells in the system roughly 60 times per second. Refreshing the page with the above command inserted should result in a red rectangle 1024 by 1024 pixels. Next, let us take a closer look at how transition functions work.
 
 ## Transition functions
 
@@ -60,11 +64,11 @@ V = vec(1,0,0);
 ```
 The transition function is an instruction applied to each cell at each time step. The above transition function assigns a vector value into the built in variable **V** - the **Value** of the cell. This will cause all cells to constantly adopt a constant vector as their value. This vector is composed of 3 numbers: 1, 0 and 0. Assigned as its state, these will represent Red, Green and Blue respectively. Thus the value of all cells should constatnly consist of full red, no green and no blue. Note: calling vec() with only 3 numbers still returns a 4D vector whose 4th component is 1.0.
 
-The transition function is called that because it describes the _transition_ of a cell from its current state to its next. In the above example, there appears to be no transition. However, this is because all values are constantly being set to the same constant vector. It can be thought of as the simplest possible transition function and we will refer to it as the _uniform transition_, in which all cells uniformly apply the same instruction. Let us consider some additional pieces of information which a transition function may use: 
+The transition function is called that because it describes the _transition_ of a cell from its current state to its next. In the above example, there appears to be no transition. However, this is because all values are constantly being set to the same constant vector. It can be thought of as the simplest possible transition function and we will refer to it as the _uniform transition_, in which all cells uniformly apply the same instruction. Let us consider some additional pieces of information which a transition function may use:
 
 * cell coordinate
 * mouse position and state (pressed or not)
-* current time step 
+* current time step
 * system size
 * random number
 * values of other cells
@@ -89,7 +93,7 @@ assign a random normalised number to each cell. Note: providing vec() with just 
 ```GLSL
 V = vec(div(mod(time, 100), 100));
 ```
-This is a slightly more compound instruction. Let us take a closer look at it: 
+This is a slightly more compound instruction. Let us take a closer look at it:
 
 ```GLSL
 V = vec(            // vec(a) return a 4D vector (a,a,a,a)
@@ -98,28 +102,28 @@ V = vec(            // vec(a) return a 4D vector (a,a,a,a)
              time,  //   a: time (current step)
              100    //   b: 100
           ),        // close mod
-          100       // divide by 100 
+          100       // divide by 100
        )            // close div
     );              // close vec
 ```
 
-## system classifications 
+## system classifications
 
 * uniform: the transition function accepts no parameters. resulting in a constant uniform value for all cells.
-* null-neighbourhood: The transition function accepts the cell's (x,y) position and current time step as parameters. This allows cells to have unique values and change over time. This is useful for drawing fractals, procedural textures and distance fields.  
-* totalistic neighbourhood: The transition function also accepts the sum of values of the cell's surrounding cells. (see also: Neighbourhood) 
+* null-neighbourhood: The transition function accepts the cell's (x,y) position and current time step as parameters. This allows cells to have unique values and change over time. This is useful for drawing fractals, procedural textures and distance fields.
+* totalistic neighbourhood: The transition function also accepts the sum of values of the cell's surrounding cells. (see also: Neighbourhood)
 * outer-totalistic: The transition function has access to the values of particular cells other than the cell in question. This can be anything from one more cell to looping over every single cell in the system. (see also: U(x,y) )
 
 
 
-## Conway's game of Life: 
+## Conway's game of Life:
 
-function above is a functional description of Conway's game of Life. Let's separate it into its components: 
+function above is a functional description of Conway's game of Life. Let's separate it into its components:
 
 ```javascript
 add(                  // add up the following two operations
     eql(3, V9),       // return 1 if the Moore Neighbourhood (inclusive) is equal to 3, otherwise 0
-    mlt(              // multiply the following two operations 
+    mlt(              // multiply the following two operations
 	eql(4, V9),   // return 1 if the Moore Neighbourhood (inclusive) is equal to 4, otherwise 0
 	V             // return the value of the cell in question
     )                 // end multiply
@@ -139,22 +143,23 @@ add(                  // add up the following two operations
 
 ## Utomata(width, height)
 
-The constructor creates a new instance of utomata and inserts a canvas element in to the body tag of the DOM. 
+The constructor creates a new instance of utomata and inserts a canvas element in to the body tag of the DOM.
 
 ```js
 var uto = new Utomata(1024, 1024);
 ```
 
-## run(transition) 
+## run(transition)
 
-The run() method accepts a transition function (in string format). The transition function is then applied to each cell in the system at each time step. 
+The run() method accepts a transition function (in string format). The transition function is then applied to each cell in the system at each time step.
 
 The following line runs the system and tells each cell to take on a red color at each time step.
+
 ```js
 uto.run("V = vec(1,0,0);");
 ```
 
-## stop() 
+## stop()
 
 The stop method pauses a currently running system. The system can later be resumed be calling run() with no parameters.
 
@@ -162,13 +167,16 @@ The stop method pauses a currently running system. The system can later be resum
 uto.stop();
 ```
 
-## config(value)
+## config(value = null)
 
 It is often desirable to configure a system to a particular initial state. The default state of cells in utomata is 0, that is, the 3D vector vec(0,0,0). however, the config function accepts a string statement that overrides this initial state by accepting a different vector. It is important to note that while this statement can make use of any and all utomata functions, it cannot use the V values or U() function because cells have no value at the time of configuration. It is however possible (and quite useful) to use the cell.x and cell.y values within a config statement in order to a varied initial state. The same goes for the rdm() function which returns a pseudorandom number.
 
 Calling config() without parameters resets the system to its currently defined configuration.
 
 ```js
+// configure to a previously defined config function
+uto.config();
+
 // configure to a white initial state:
 uto.config("vec(1)");
 
@@ -181,7 +189,7 @@ uto.config(vec(cell.x, cell.y, 0);
 
 ## setUniform(key, value)
 
-utomata can accept external variables. These are known as uniforms because their value is the same for all cells. This mechanism is useful for controlling the behaviour of a system using external input such as GUIs, physical sensors, live external data etc. Variables are entered as key-value pairs, and once entered can be used inside the transition function. Changing a value for an existing key is the same as inserting it. 
+utomata can accept external variables. These are known as uniforms because their value is the same for all cells. This mechanism is useful for controlling the behaviour of a system using external input such as GUIs, physical sensors, live external data etc. Variables are entered as key-value pairs, and once entered can be used inside the transition function. Changing a value for an existing key is the same as inserting it.
 
 ```HTML
 <input type="range" min="0" max="1.0"  step="0.01" value=".5" onchange="uto.setVar('redValue', this.value)" >
@@ -196,7 +204,7 @@ uto.run("V = vec(redValue,0,0);");
 
 ## fps(n)
 
-The fps() method determines the framerate of utomata - that is - how many steps-per-second the system runs. Values between 0 (none) and 60 are accepted. Note that the actual framerate depends greatly on the width and height of the system and on your graphics card. setting the framerate to 60 means that utomata will TRY to render at 60 fps, but the actual rate is likely to be less than that. 
+The fps() method determines the framerate of utomata - that is - how many steps-per-second the system runs. Values between 0 (none) and 60 are accepted. Note that the actual framerate depends greatly on the width and height of the system and on your graphics card. setting the framerate to 60 means that utomata will TRY to render at 60 fps, but the actual rate is likely to be less than that.
 
 ```js
 // run utomata at 12 steps per second
@@ -217,7 +225,7 @@ uto.edge("REPEAT");
 It is possible to manually resize an existing system without calling the constructor. Note that calling size will reset the system to its configuration.
 
 ```js
-// resize the system 
+// resize the system
 uto.size(256, 256);
 ```
 
@@ -232,7 +240,7 @@ uto.input(document.getElementById("myImg"));
 
 ## zoom(mag)
 
-By default, a utomata system is viewed at 1:1, so that each cell is occupied by a single pixel. This can be changed by setting the zoom to a higher number. 
+By default, a utomata system is viewed at 1:1, so that each cell is occupied by a single pixel. This can be changed by setting the zoom to a higher number.
 
 ```js
 // set magnification to 16 times larger
@@ -241,7 +249,7 @@ uto.zoom(16);
 
 ## seed(n)
 
-Utomata uses an internal, simple pseudorandom number generator. The seed value can be set for getting deterministic results from the rdm() function. 
+Utomata uses an internal, simple pseudorandom number generator. The seed value can be set for getting deterministic results from the rdm() function.
 
 ```js
 // set random seed
@@ -276,7 +284,7 @@ Return the current transition function
 Return the current configuration vector
 
 ## getMouseX()
-Return the column the mouse is currently over  
+Return the column the mouse is currently over
 
 ## getMouseY()
 Return the row the mouse is currently over
@@ -288,18 +296,18 @@ Return the row the mouse is currently over
 # Language Reference <a name="ref"></a>
 
 Cells in a utomata system have a continuous, normalized 4D state. under the hood, they are calculated as GLSL fragment shaders, but utomata uses a higher level functional syntax for expressing the transition function applied to each cell.
-All operators are able to mix vector dimensions in order to increase the range of valid programs. Of course, program validity does not ensure that the program produces useful, or even remotely coherent results; most possible programs emphatically do not. 
+All operators are able to mix vector dimensions in order to increase the range of valid programs. Of course, program validity does not ensure that the program produces useful, or even remotely coherent results; most possible programs emphatically do not.
 
-The return value for all operators is always a 4 dimensional vector, however, the actual output of the system - how it translates a 4D state into colour, depends on the global stateDimension setting listed above. 
+The return value for all operators is always a 4 dimensional vector, however, the actual output of the system - how it translates a 4D state into colour, depends on the global stateDimension setting listed above.
 
-## Value operators 
+## Value operators
 
 ### V
-The current value of the cell on which the transition function is being applied to. 
+The current value of the cell on which the transition function is being applied to.
 
 ### V0, V1, V2, ..., V32
-Preset totalistic neighbourhoods. the number indicates how many cells are summed 
-TODO: create graphic here. 
+Preset totalistic neighbourhoods. the number indicates how many cells are summed
+TODO: create graphic here.
 
 ### vec(a, b, c, d)
 Return a vector value. This operator accepts 1,2,3 or 4 float values but always returns a 4D vector
@@ -313,12 +321,12 @@ vec(a, b, c, d) >> vec4(a, b, c, d);
 Retrieve the current value of the cell at column a and row b
 
 ### rdm()
-Return a random float value between 0 and 1. 
+Return a random float value between 0 and 1.
 
 ### Binary operators
 
-#### add(a, b) 
-#### sub(a, b) 
+#### add(a, b)
+#### sub(a, b)
 #### mlt(a, b)
 #### div(a, b)
 #### pow(a, b)
