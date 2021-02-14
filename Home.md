@@ -2,22 +2,22 @@
 # UTOMATA
 <i>utomata</i> is a javascript/webGL framework for interactive, browser based [Cellular Automata](https://en.wikipedia.org/wiki/Cellular_automaton) experiments. It is designed for exploration of emergent virtual structures in computational art and design, modelling, simulation and procedural content generation.
 
-<!-- Examples -->
+<!-- Examples collection on codepen -->
+<!-- other links ? -->
+<!-- a touchdesigner COMP implementation -->
 [utomata.net](https://utomata.net)
-
-*This project is in early stages of development. Please contact me for enquiries.*
 
 ### Table of Contents
 
 1. #### [Basic Usage](#basic)
 1. #### [Introduction](#intro)
 1. #### [Programming Guide](#guide)
-    * Creating an HTML page
-    * Instantiating Utomata
-    * Applying a transition function
-    * Accessing Neighbours
-    * Applying a configuration
-1. #### [Examples](#examples)
+    * [Creating an HTML page](#create)
+    * [Instantiating Utomata](#instance)
+    * [Applying a transition function](#trans)
+    * [Accessing Neighbours](#neighbour)
+    * [Applying a configuration](#conig)
+1. #### [Case studies](#examples)
     * Elementary Automata
     * Game of Life
     * Abelian Sandpile
@@ -62,7 +62,7 @@ Utomata is framework for exploration of CA algorithms. It is designated for tran
 
 # Programming Guide <a name="guide"></a>
 
-#### 1. Creating an HTML page
+#### 1. Creating an HTML page <a name="create"></a>
 
 Utomata is Javascript library that can work in any HTML page. To get started, create a new text file with the following text:
 
@@ -76,7 +76,7 @@ Utomata is Javascript library that can work in any HTML page. To get started, cr
 ```
 Saving this file with a .html extension and opening it with a modern Desktop browser (Preferably Chrome or Firefox) will tell it to render an empty page which accesses the utomata library directly from this repository.
 
-#### 2. Instantiating utomata
+#### 2. Instantiating utomata <a name="instance"></a>
 
 Add the following script tag after the first script:
 
@@ -87,7 +87,7 @@ Add the following script tag after the first script:
 ```
 This second script creates a new instance of utomata and stores it in a variable called *uto*. Our new system consists of 256 rows and 256 columns of cells (65,536 cells in total), and is now ready for work. A utomata system can be set to any size, however, powers of two (2, 4, 16, 32, ...) are generally better performant and very large systems (4K+) require dedicated graphics hardware in order to run smoothly.  
 
-#### 3. Applying a transition function
+#### 3. Applying a transition function <a name="trans"></a>
 
 Now that we have set up our page and our system, we may ask utomata to have all of its cells do something at regular intervals. Add the following line to the second script tag:
 
@@ -133,7 +133,7 @@ vec( noise(cell.xy*2 + cursor.xy*100) )
 on random and noise in GLSL
 
 
-#### 4. Accessing neighbours
+#### 4. Accessing neighbours <a name="neighbour"></a>
 
 Introduction
 
@@ -148,13 +148,13 @@ Creating a custom neighbourhood
 N-body system
 
 
-#### 5. Applying a Configuration
+#### 5. Applying a Configuration <a name="config"></a>
 
 
-### Case Studies
+### Case Studies <a name="examples"></a>
 
 
-#### Elementary Automata
+#### Elementary Automata 
 
 
 #### Game of Life
