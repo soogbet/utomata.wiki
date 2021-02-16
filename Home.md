@@ -159,7 +159,7 @@ setup = vec(noise(cell.xy*3));
 update = vec(frc(V.r + 0.01));
 ``` -->
 
-##### U (Outer-Totalistic)
+##### Outer-Totalistic Neighbourhoods
 
 Just as each cell can access its own value, it can also access the values of other cells. The function **U(x,y)** returns the current state of any cell. The X and Y parameters are coordinates relative to the cell. Such that U(0,0) is the same as V, U(0, -1) is refers to the one directly above the it, and U(0, 1) is its adjacent neighbour on the right.
 
@@ -186,25 +186,37 @@ update = U(rnd(nx), rnd(ny));
 ```
 The transition function above uses perlin noise for obtaining the value of a random neighbour and then adopts it, as is, as the new state of the cell. The consistency of the perlin noise function causes distinct clusters to emerge as different regions of the system pull towards the same direction.
 
-##### V3 to V9 (Totalistic)
+##### Totalistic Neighbourhoods
 
 Many cellular automata algorithms use a *totalistic neighbourhood*. This means that each cell refers to its neighbours only by summing up their accumulative states and using this total value in its transition function. The most commonly used totalistic neighbourhoods are the Von-Neumann neighbourhood (A) and the Moore neighbourhood (B):
 
 ```GLSL
- +   +++
-+*+  +*+
- +   +++
-(A)  (B)
+- + - | + + +
++ * + | + * +
+- + - | + + +
+(A)     (B)
 ```
 
 Utomata has a number of built-in neighbourhoods ready for use:
 
 ```GLSL
- +   +++
-+*+  +*+
- +   +++
-(A)  (B)
+- - - | - + - | - + - | + + +
+- * - | - - - | - * - | - - -
+- - - | - - - | - - - | - - -
+V       V1      V2      V3
+
+- + - | - + - | + + + | + + +
++ - + | + * + | - - - | - * -
+- + - | - + - | + + + | + + +
+V4      V5      V6      V7
+
++ + + | + + + |
++ - + | + * + |
++ + + | + + + |
+V8      V9     
 ```
+
+Note that some include the value of the cell itself within the total and others do not. 
 
 ##### Custom neighbourhoods
 
