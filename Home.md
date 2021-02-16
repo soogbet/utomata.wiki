@@ -194,7 +194,7 @@ Many cellular automata algorithms use a *totalistic neighbourhood*. This means t
 - + - | + + +
 + * + | + * +
 - + - | + + +
-(A)     (B)
+A       B
 ```
 
 Utomata has a number of built-in neighbourhoods ready for use:
@@ -216,21 +216,54 @@ V4      V5      V6      V7
 V8      V9     
 ```
 
-Note that some include the value of the cell itself within the total and others do not. 
-
+Note that some include the value of the cell itself within the total and others do not.
+<!--
 ##### Custom neighbourhoods
 
-* N-body system
+Utomata allows the use of any other neighbourhood you might thing of, even N-body systems in which the neighbourhood is composed of all cells in the system. However, keep in mind that looping through the entire system ~60 times per-second features exponential computational complexity - O(N^2), and is not generally suitable for large systems.
 
+```GLSL
+vec4 total = vec4(0);
+
+for(float i = 0; i < 32; i+=1.0){
+	for( float j = 0; j < 32; j+=1.0){
+		vec2 other = vec2(i/grid.x, j/grid.y);
+		total += val(other.x, other.y) ;
+	}
+}
+total /= (grid.x*grid.y);
+
+update = total;
+``` -->
 
 #### 5. Applying a Configuration <a name="config"></a>
 
+CA's are often chaotic systems; extremely sensitive to initial conditions. The initial state of a system is called the *configuration* and it plays a vital role in its behaviour. In utomata this can be configured using the setup variable or the setup method. Consider the following:
+
+```GLSL
+// configure to a random value (greyscale)
+setup = vec(random());
+```
+
+```GLSL
+// configure to a random value (RGB)
+setup = vec(random(1), random(2), random(3));
+```
+
+```GLSL
+// configure to random binary (10% white)
+setup = vec( stp(random(), 0.1));
+```
+
+```GLSL
+// configure to black with a white dot at the center
+setup = vec( stp(dst(vec2(0.5), cell.xy), cell.w ));
+```
 
 ### Case Studies <a name="examples"></a>
 
 
 #### Elementary Automata
-
 
 
 #### Game of Life
@@ -239,7 +272,7 @@ Note that some include the value of the cell itself within the total and others 
 add(eql(3, V9), mlt(eql(4, V9), V))
 ```
 
-Let's separate it into its components:
+Let us unpack the algorithm into its components:
 
 ```GLSL
 add(                  // add up the following two operations
@@ -251,14 +284,38 @@ add(                  // add up the following two operations
 )                     // end add
 ```
 
+```GLSL
+// configure to random binary: 10% white
+setup = vec( stp(random(), 0.1) );
+// use a 10px wide pen
+pen.w = 10;
+// run Conway's game of life
+update = add(eql(3, V9), mlt(eql(4, V9), V));
+```
+Finally, add a configuration and increase the pen size
+
 #### Abelian Sandpile
+
+```GLSL
+add( mlt(V, stp(V, 0.99)), mlt(0.25, add(stp(1, U(-1, 0)), add( stp(1, U(0, -1)), add(stp(1, U(1, 0)), stp(1, U(0, 1)))))));
+```
 
 #### Reaction Diffusion
 
+```GLSL
+// create variables
+float diffR = 0.22;
+float diffG = 0.05;
+float F = 0.036;
+float K = 0.061;
+float rgg = V.r * V.g * V.g;
+vec4 hood = V4 - V * 4.0;
 
+update = add(frc(V), vec( diffR * hood.r  - rgg + ( F*(1.0 - V.r)), diffG * hood.g  + rgg - ( (K + F)* V.g), 0,0));
+
+```
 
 ### Utomata API
-
 
 #### Utomata(width, height)
 The constructor creates a new instance of utomata and appends a canvas element of the smae size to the <body> tag.
