@@ -18,21 +18,19 @@
     * [Accessing Neighbours](#neighbour)
     * [Applying a configuration](#conig)
 1. #### [Case studies](#examples)
-    * Elementary Automata
-    * Game of Life
-    * Abelian Sandpile
-    * Reaction Diffusion
+    * [Elementary Automata](#elementary)
+    * [Game of Life](#GOL)
+    * [Abelian Sandpile](#sandpile)
+    * [Reaction Diffusion](#RD)
 1. #### [API](#api)
-    * Methods
-    * Getters
-    * Setters
+    * [Methods](#methods)
+    * [Getters](#getters)
 1. #### [Language Reference](#ref)
-    * Data types
-    * Variables
-    * Neighbourhoods
-    * Unary Operators
-    * Binary Operators
-    * Misc
+    * [Data types](#types)
+    * [Variables](#vars)
+    * [Unary Operators](#unary)
+    * [Binary Operators](#binary)
+    * [Misc](#misc)
 
 ## Basic usage <a name="basic"></a>
 
@@ -113,6 +111,11 @@ uto.run("vec(random())");
 ```
 Static systems are also quite simple, as cell states never actually change over time. Running the above transition function will result in *white noise*, running at 60 fps. The random() function returns a normalized floating point number that each cell then adopts as its new state. Providing only a single number to a vector sets it to all four vector components, resulting in greyscale color.
 
+
+<!-- Cells in a utomata system have a continuous, normalized 4D state. under the hood, they are calculated as GLSL fragment shaders, but utomata uses a higher level functional syntax for expressing the transition function applied to each cell.
+All operators are able to mix vector dimensions in order to increase the range of valid programs. Of course, program validity does not ensure that the program produces useful, or even remotely coherent results; most possible programs emphatically do not.
+
+The return value for all operators is always a 4 dimensional vector, however, the actual output of the system - how it translates a 4D state into colour, depends on the global stateDimension setting listed above. -->
 
 #### Operators
 
@@ -263,10 +266,10 @@ setup = vec( stp(dst(vec2(0.5), cell.xy), cell.w ));
 ### Case Studies <a name="examples"></a>
 
 
-#### Elementary Automata
+#### Elementary Automata <a name="elementary"></a>
 
 
-#### Game of Life
+#### Game of Life <a name="GOL"></a>
 
 ```GLSL
 add(eql(3, V9), mlt(eql(4, V9), V))
@@ -294,13 +297,22 @@ update = add(eql(3, V9), mlt(eql(4, V9), V));
 ```
 Finally, add a configuration and increase the pen size
 
-#### Abelian Sandpile
+#### Abelian Sandpile <a name="sandpile"></a>
 
 ```GLSL
-add( mlt(V, stp(V, 0.99)), mlt(0.25, add(stp(1, U(-1, 0)), add( stp(1, U(0, -1)), add(stp(1, U(1, 0)), stp(1, U(0, 1)))))));
+vec4 T =
+	stp(1, U(-1, 0)) +
+	stp(1, U(0, -1)) +
+	stp(1, U(1, 0)) +
+	stp(1, U(0, 1));
+
+update =
+	vec( stp(dst(vec2(0.5), cell.xy), cell.w )) + // center dot
+	mlt(V, stp(V, 0.99)) + // collapse a full cell
+	mlt(0.25, T); // add from collapsed neighbour
 ```
 
-#### Reaction Diffusion
+#### Reaction Diffusion <a name="RD"></a>
 
 ```GLSL
 // create variables
@@ -315,32 +327,32 @@ update = add(frc(V), vec( diffR * hood.r  - rgg + ( F*(1.0 - V.r)), diffG * hood
 
 ```
 
-### Utomata API
+### Utomata API <a name="api"></a>
 
-#### Utomata(width, height)
-The constructor creates a new instance of utomata and appends a canvas element of the smae size to the <body> tag.
+#### Utomata(width, height) <a name="methods"></a>
+The constructor creates a new instance of utomata and appends a canvas element of the same size to the <body> tag.
 
 ```js
 var uto = new Utomata(1024, 1024);
 ```
 
 #### run(transition)
-The run() method accepts a transition function (in string format). The transition function is then applied to each cell in the system at each time step.
+The run() method starts calculating the system at up to 60 frames per second. It accepts a transition function (in string format). The transition is then applied to each cell in the system at each time step. If no transition is provided the previously used transition will be used. The default transition is "update = V;"
 
 ```js
-// run a white noise program
+// run a white noise transition function
 uto.run("vec(random());");
 ```
 
-## stop()
-The stop method pauses a currently running system. The same system can subsequently be resumed be calling run() with no parameters.
+#### stop()
+The stop method pauses a currently running system. The same system can subsequently be resumed by calling run() with no parameters.
 
 ```js
 uto.stop();
 ```
 
-## setup(config = null)
-The setup method configures the system to its initial state. It also accepts an optional configuration rule as string. The configuration can use any operators but cannot access the neighbourhood (V values or U function) because cells have no value at the time of configuration.
+#### setup(config = null)
+The setup method configures the system to its initial state. It also accepts an optional configuration rule as a string. The configuration can use any operators but cannot access the neighbourhood (V values, U and val functions) because cells have no value at the time of configuration.
 
 ```GLSL
 // configure to a previously defined config function
@@ -360,23 +372,31 @@ uto.setup("noise(cell.xy*10)");
 
 ```
 
-## setUniform(key, value)
+#### size(width, height)
+The size method creates a new system with the new width and height provided, without calling the constructor. Note that this will reset the system to its current configuration.
 
-utomata can accept external variables. These are known as uniforms because their value is the same for all cells. This mechanism is useful for controlling the behaviour of a system using external input such as GUIs, physical sensors, live external data etc. Variables are entered as key-value pairs, and once entered can be used inside the transition function. Changing a value for an existing key is the same as inserting it.
-
-```HTML
-<input type="range" min="0" max="1.0"  step="0.01" value=".5" onchange="uto.setVar('redValue', this.value)" >
+```GLSL
+// resize to 256 by 256
+uto.size(256, 256);
 ```
 
-```js
-// set initial value
-uto.setVar('redValue', 0.5);
-// run the system
-uto.run("V = vec(redValue,0,0);");
+#### width(value)
+The width method creates a new system with a new width and current height, without calling the constructor. Note that this will reset the system to its current configuration.
+
+```GLSL
+// change width to 16
+uto.width(16);
 ```
 
-## fps(n)
+#### height(value)
+The height method creates a new system with a new height and current width, without calling the constructor. Note that this will reset the system to its current configuration.
 
+```GLSL
+// change height to 1024
+uto.size(1024);
+```
+
+#### fps(n)
 The fps() method determines the framerate of utomata - that is - how many steps-per-second the system runs. Values between 0 (none) and 60 are accepted. Note that the actual framerate depends greatly on the width and height of the system and on your graphics card. setting the framerate to 60 means that utomata will TRY to render at 60 fps, but the actual rate is likely to be less than that.
 
 ```js
@@ -384,103 +404,146 @@ The fps() method determines the framerate of utomata - that is - how many steps-
 uto.fps(12);
 ```
 
-## edge(type)
-
-utomata has two ways of treating the neighbourhoods of cells that are at the edges of the system (i.e. the first row, which has no cells above it). "CLAMP" means that whenever a cell at the edge looks-up a neghibour that isn't there - the result will be 0. "REPEAT" means that the look-up will wrap around the other side of the system so that, for instance, the cell directly ABOVE the cell at (0,0) is the cell at (0,1). Note that calling edge will reset the system to its configuration.
-
-```js
-// set utomata to use REPEAT.
-uto.edge("REPEAT");
-```
-
-## size(width, height)
-
-It is possible to manually resize an existing system without calling the constructor. Note that calling size will reset the system to its configuration.
+#### zoom(value)
+The zoom method changes the size of the canvas while keeping the cell count intact. The paramater can generally be thought of the number of pixels occupied by each cell.
 
 ```js
-// resize the system
-uto.size(256, 256);
-```
-
-## input(img)
-
-utomata accepts an optional input image. It can be used both in the configuration rule and also in the program itself using the I value and I() function. the input must be a reference to an HTML <img> element.
-
-```js
-// set input image from url
-uto.input(document.getElementById("myImg"));
-```
-
-## zoom(mag)
-
-By default, a utomata system is viewed at 1:1, so that each cell is occupied by a single pixel. This can be changed by setting the zoom to a higher number.
-
-```js
-// set magnification to 16 times larger
+// set magnification to 16 pixels per cell
 uto.zoom(16);
 ```
 
-## seed(n)
+```js
+// set magnification to 4 cells per pixel
+uto.zoom(0.25);
+```
 
-Utomata uses an internal, simple pseudorandom number generator. The seed value can be set for getting deterministic results from the rdm() function.
+#### edge(type)
+Utomata has two ways to treat the cells which are at the egde of the system (for example the first row, which has no cells above it). "CLAMP" means that whenever a cell at the edge looks-up a neighbour that isn't there - the result will be 0. "REPEAT" means that the look-up will wrap around the other side of the system so that, for instance, the cell directly ABOVE the one at (0,0) is the cell at (0,1). Note that "REAPEAT" only works for systems whose width and height are powers of two. Calling the edge method will reset the system to its configuration.
 
 ```js
-// set random seed
+uto.edge("REPEAT");
+```
+
+
+#### input(img)
+Utomata accepts an optional input image. It can be used both in the configuration rule and also in the program itself using the I value and I() function. The input must be a reference to an HTML <img> element.
+
+```js
+// set input image from the document
+uto.input(document.getElementById("myImg"));
+```
+
+```js
+// stop using an image and set config rule intsead
+uto.input(false);
+uto.config("vec(0)")
+```
+
+#### seed(n)
+Utomata uses an internal (and quite simple) pseudorandom number generator. The seed value can be set for getting deterministic results from the random() function.
+
+```js
 uto.seed(4.2342562);
 ```
 
-## errors()
-Return array of current system errors, if no errors exist it returns an empty array.
+#### setUniform(key, value)
+Utomata accepts external variables to allow input from UI elements, external API's, sensors, etc. These are known as uniforms because their value would be the same for all cells in the system. Uniforms are entered as key-value pairs, and once entered can be used inside the transition function as float variables. Changing a value for an existing key works the same way as inserting it.
 
-## getUniforms()
-Return an object containing the key-value pairs for all uniforms defined on the system.
+```HTML
+<input type="range" min="0" max="1.0"  step="0.01" value=".5" onchange="uto.setVar('redValue', this.value)" >
+```
 
-## getOutput()
+```js
+// set an initial value
+uto.setVar('redValue', 0.5);
+// run the system
+uto.run("V = vec(redValue,0,0);");
+```
+
+<!-- #### saveImage()
 Return a reference to the system as an image. This is useful for saving, displaying or rerouting to another system.
 
-## getInfo()
+```js
+// get current list of uniforms
+``` -->
+
+#### errors() <a name="getters"></a>
+Return an array of current shader errors, if no errors exist the array will be returned empty.
+
+```js
+console.log(uto.errors());
+```
+
+#### getUniforms()
+Return an object containing the key-value pairs for all uniforms defined on the system.
+
+```js
+var uniforms = uto.getUniforms();
+```
+
+#### getInfo()
 Return a formatted string containing realtime system info
 
-## getWidth()
+```js
+console.log(uto.getInfo());
+```
+
+#### getWidth()
 Return the current number of columns in the system
 
-## getHeight()
+```js
+var utoWid = uto.getWidth();
+```
+
+#### getHeight()
 Return the current number of rows in the system
 
-## getEdgeType()
+```js
+var utoHei = uto.getHeight();
+```
+
+#### getEdgeType()
 Return the current edge type
 
-## getTransition()
+```js
+console.log(uto.getEdgeType());
+```
+
+#### getTransition()
 Return the current transition function
 
-## getConfig()
-Return the current configuration vector
+```js
+console.log(uto.getTransition());
+```
 
-## getMouseX()
-Return the column the mouse is currently over
+#### getSetup()
+Return the current configuration function (only if set via the setup method)
 
-## getMouseY()
-Return the row the mouse is currently over
+```js
+console.log(uto.getSetup());
+```
 
+#### getCursorX()
+Return the current normalized position of the cursor on the x axis
 
+```js
+console.log(uto.getCursorX());
+```
 
-### Language Reference <a name="ref"></a>
+#### getCursorY()
+Return the current normalized position of the cursor on the x axis
 
-Cells in a utomata system have a continuous, normalized 4D state. under the hood, they are calculated as GLSL fragment shaders, but utomata uses a higher level functional syntax for expressing the transition function applied to each cell.
-All operators are able to mix vector dimensions in order to increase the range of valid programs. Of course, program validity does not ensure that the program produces useful, or even remotely coherent results; most possible programs emphatically do not.
+```js
+console.log(uto.getCursorY());
+```
 
-The return value for all operators is always a 4 dimensional vector, however, the actual output of the system - how it translates a 4D state into colour, depends on the global stateDimension setting listed above.
+## Language Reference <a name="ref"></a>
 
-## Value operators
+### Data Types <a name="types"></a>
 
-### V
-The current value of the cell on which the transition function is being applied to.
+#### float
 
-### V0, V1, V2, ..., V32
-Preset totalistic neighbourhoods. the number indicates how many cells are summed
-TODO: create graphic here.
-
-### vec(a, b, c, d)
+#### vec(a, b, c, d)
 Return a vector value. This operator accepts 1,2,3 or 4 float values but always returns a 4D vector
 vec(a) >> vec4(a, a, a ,a);
 vec(a, b) >> vec4(a, a, a ,b);
@@ -488,13 +551,22 @@ vec(a, b, c) >> vec4(a, b, c, 1.0);
 vec(a, b, c, d) >> vec4(a, b, c, d);
 
 
-### val(a, b)
-Retrieve the current value of the cell at column a and row b
+### Variables <a name="vars"></a>
 
-### rdm()
-Return a random float value between 0 and 1.
+#### V
 
-### Binary operators
+#### V1, V2, ..., V9
+
+#### grid
+
+#### pen
+
+#### cursor
+
+#### cell
+
+
+### Binary operators <a name="binary"></a>
 
 #### add(a, b)
 #### sub(a, b)
@@ -504,15 +576,16 @@ Return a random float value between 0 and 1.
 #### mod(a, b)
 #### stp(a, b)
 #### eql(a, b)
-#### cil(a, b)
-#### flr(a, b)
-#### rnd(a, b)
 #### min(a, b)
 #### max(a, b)
 #### dot(a, b)
 #### dst(a, b)
 
-### Unary operators
+### Unary operators <a name="unary"></a>
+
+#### cil(a)
+#### flr(a)
+#### rnd(a)
 #### sqt(a)
 #### log(a)
 #### sgn(a)
@@ -524,3 +597,13 @@ Return a random float value between 0 and 1.
 #### asn(a)
 #### acs(a)
 #### atn(a)
+
+### Misc <a name="misc"></a>
+
+#### U(x, y)
+
+#### val(a, b)
+
+#### random(seed = null)
+
+#### noise(position.xy)
