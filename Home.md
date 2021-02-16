@@ -144,16 +144,67 @@ on random and noise in GLSL -->
 
 #### 4. Accessing the Neighbourhood <a name="neighbour"></a>
 
-The examples in the previous section outlined the use of various formulae to control the colors of individual cell procedurally. This was done using static vectors, a few built-in variables and a number of functions that are commonly used in procedural content generation, such as sine, random and perlin noise. This echos the programmatic approach of fragment shaders, as may be found in GLSLSandbox or Shadertoy. In fact, anything that was created on those websites can also be adapted to utomata, as it is based on the same underlying language - *GLSL*. However, This approach is not yet considered Cellular Automata, as it lacks a crucial ingredient - the **Neighbourhood**.  
-
-This section will introduce the idea of using neighbourhoods in our program and demonstrate how this can lead to emergent behaviour.
+The examples in the previous section outlined the use of various formulae to control the colors of individual cells procedurally. This was done by using static vectors, mathematical operators, built-in variables and a number of functions that are commonly used in procedural content generation, such as sine, random and perlin noise. This echos the approach of programming fragment shaders from scratch, somewhat like in GLSLSandbox or ShaderToy. In fact, anything that was created on those websites can be adapted to utomata, as they are all based on the same underlying language - GLSL. However, This approach is not Cellular Automata, as it lacks a crucial ingredient - the **neighbourhood**. This section will introduce how to use neighbourhoods in our program and will demonstrate how this can lead to emergent, as opposed to procedural patterns.
 
 ##### V
+The built-in variable **V** (for Value) holds the cell's state. That is, if the transition function sets a new value for each cell, **V** keeps its current value for us to use in that transition. Consider the following:
+
+```GLSL
+frc(add( V , 0.01 ))
+```
+The transition function above takes the current value of each cell and adds 0.01 to all 4 components. The result is then stripped to its fractional part by using the unary operator - frc(), thus creating a looping mechanism.
+
+<!-- ```GLSL
+setup = vec(noise(cell.xy*3));
+update = vec(frc(V.r + 0.01));
+``` -->
+
+##### U (Outer-Totalistic)
+
+Just as each cell can access its own value, it can also access the values of other cells. The function **U(x,y)** returns the current state of any cell. The X and Y parameters are coordinates relative to the cell. Such that U(0,0) is the same as V, U(0, -1) is refers to the one directly above the it, and U(0, 1) is its adjacent neighbour on the right.
+
+```GLSL
+// calculate the sum of the 4 adjacent neighbours (Von Neumann Neighbourhood)
+vec4 VNtotal = U(-1,0) + U(0, -1) + U( 1, 0) + U(0,1);
+// simple blur transition using avarage
+update = div(VNtotal, 4);
+// make the pen 30 pixels wide
+pen.w = 30;
+```
+Accessing neighbour values can yield incredible complexity to the system, as it can bring rise to feedback loops in cell behaviours. Note that even though all cells execute the exact same transition function, they get different results because their neighbourhoods are different.  
+
+```GLSL
+// configure to random RGB
+setup = vec(random(1),random(2),random(3));
+
+// obtain a random coordinate between -2 and 2 using perlin noise
+float nx = noise( (cell.xy*2) +time*0.01)*4-2;
+float ny = noise( (cell.xy*-2) +time*0.01)*4-2;
+
+// round up the coordinates and use them to get a neighbouring value.
+update = U(rnd(nx), rnd(ny));
+```
+The transition function above uses perlin noise for obtaining the value of a random neighbour and then adopts it, as is, as the new state of the cell. The consistency of the perlin noise function causes distinct clusters to emerge as different regions of the system pull towards the same direction.
 
 ##### V3 to V9 (Totalistic)
 
+Many cellular automata algorithms use a *totalistic neighbourhood*. This means that each cell refers to its neighbours only by summing up their accumulative states and using this total value in its transition function. The most commonly used totalistic neighbourhoods are the Von-Neumann neighbourhood (A) and the Moore neighbourhood (B):
 
-##### U (Outer-Totalistic)
+```GLSL
+ +   +++
++*+  +*+
+ +   +++
+(A)  (B)
+```
+
+Utomata has a number of built-in neighbourhoods ready for use:
+
+```GLSL
+ +   +++
++*+  +*+
+ +   +++
+(A)  (B)
+```
 
 ##### Custom neighbourhoods
 
